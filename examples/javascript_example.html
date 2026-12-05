@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ASM230 scan demo</title>
+<!-- Kiosk web UI: talks to the local service started with `asm230scan serve` -->
+<button id="scan">Scan document</button> <span id="state"></span>
+<p><img id="out" style="max-width:400px"></p>
+<script>
+const API = "http://127.0.0.1:8230";
+async function refresh() {
+  const s = await (await fetch(API + "/status")).json();
+  document.getElementById("state").textContent = s.connected ? `paper: ${s.paper ?? "busy"}` : "scanner offline";
+}
+document.getElementById("scan").onclick = async () => {
+  document.getElementById("state").textContent = "Insert the document...";
+  const r = await fetch(API + "/scan?wait=60", { method: "POST" });
+  if (!r.ok) { const e = await r.json(); alert(e.error + ": " + e.message); return; }
+  document.getElementById("out").src = URL.createObjectURL(await r.blob());
+};
+setInterval(refresh, 1000); refresh();
+</script>

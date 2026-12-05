@@ -1,0 +1,13 @@
+# Copy to /etc/systemd/system/asm230.service, adjust ExecStart, then: systemctl enable --now asm230
+[Unit]
+Description=ASM230 scanner HTTP service
+After=network.target
+
+[Service]
+ExecStart=/opt/asm230/asm230scan serve --host 127.0.0.1 --port 8230
+Restart=always
+RestartSec=3
+DynamicUser=yes
+
+[Install]
+WantedBy=multi-user.target

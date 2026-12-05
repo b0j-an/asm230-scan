@@ -20,10 +20,10 @@ jobs:
       - run: pip install -r requirements.txt pyinstaller
       - name: Build (Windows)
         if: runner.os == 'Windows'
-        run: pyinstaller --onefile --name asm230scan --collect-all libusb_package asm230scan.py
+        run: pyinstaller --onefile --name asm230scan --collect-all libusb_package --hidden-import asm230.server asm230scan.py
       - name: Build (Linux)
         if: runner.os == 'Linux'
-        run: pyinstaller --onefile --name asm230scan asm230scan.py
+        run: pyinstaller --onefile --name asm230scan --hidden-import asm230.server asm230scan.py
       - uses: actions/upload-artifact@v4
         with:
           name: asm230scan-${{ runner.os }}
