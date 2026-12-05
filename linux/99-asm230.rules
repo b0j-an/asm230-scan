@@ -1,0 +1,2 @@
+# Avision ASM230 scan module: allow normal users to access it
+SUBSYSTEM=="usb", ATTR{idVendor}=="0638", ATTR{idProduct}=="2d50", MODE="0666"
