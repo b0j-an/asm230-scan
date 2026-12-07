@@ -127,28 +127,47 @@ class ASM230:
             self.write(0x81, bytes([0, 0, 1, 2, 8, 0, ch, 8]) + b"".join(struct.pack(">H", i) for i in range(256)))
         self.simple(0xE6, b11=0)                 # start scan (paper moves)
 
-        stream = bytearray()
+        # Both sides: the scanner sends whole 256 KB chunks, alternating front, back, front, ...
+        # When one side ends (its JPEG end marker), the remaining chunks belong to the other side.
+        # Each side's end is also reported as a check condition, followed by a sense read.
+        nsides = 2 if both_sides else 1
+        streams = [bytearray() for _ in range(nsides)]
+        done = [False] * nsides
+        infos = []
+        turn, total = 0, 0
         while True:
             self._cmd(0xA8, 0, CHUNK)
             try:
                 chunk = bytes(self.dev.read(EP_IN, CHUNK, timeout=30000))
             except usb.core.USBTimeoutError:
                 chunk = b""
-            stream += chunk
             st = self._status(timeout=30000)
-            log(f"  received {len(stream)//1024} KB")
+            if chunk:
+                if done[turn]:
+                    turn = 1 - turn
+                streams[turn] += chunk
+                if b"\xff\xd9" in streams[turn]:
+                    done[turn] = True
+                if nsides == 2 and not done[1 - turn]:
+                    turn = 1 - turn
+            total += len(chunk)
+            log(f"  received {total // 1024} KB")
             if st != 0:
-                break
-        info = self.sense()
+                infos.append(self.sense())
+                if len(infos) >= nsides or all(done) or not chunk:
+                    break
         self.simple(0xE7, b11=0)
         self.paper()
         self.simple(0xE7, b11=2)                 # end job, eject
-        if (info["raw"][2] & 0x0F) not in (0, 3) and b"\xff\xd9" not in stream:
-            raise ScannerError("Scan failed (paper jam?). Unplug power 10 s and retry. Sense: " + info["raw"][:16].hex(" "))
-        end = stream.find(b"\xff\xd9")
-        if end < 0:
-            raise ScannerError("No image data received. Sense: " + info["raw"][:16].hex(" "))
-        return bytes(stream[: end + 2]), info
+        out = []
+        for i, stream in enumerate(streams):
+            info = infos[min(i, len(infos) - 1)] if infos else {"raw": b"\xff" * 16, "width": 0, "lines": 0}
+            end = stream.find(b"\xff\xd9")
+            if end < 0:
+                raise ScannerError("Scan failed (paper jam?). Unplug power 10 s and retry. Sense: "
+                                   + info["raw"][:16].hex(" "))
+            out.append((bytes(stream[: end + 2]), info))
+        return out if both_sides else out[0]
 
 
 # ---------------- JPEG header (device sends only entropy-coded data) ----------------

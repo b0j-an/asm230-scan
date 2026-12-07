@@ -154,21 +154,29 @@ class Scanner:
 
     def scan(self, wait=60):
         """Wait for paper (up to `wait` seconds, 0 = must already be inserted), scan one side, return a Page."""
+        return self.scan_sides(wait=wait, both_sides=False)[0]
+
+    def scan_sides(self, wait=60, both_sides=True):
+        """Like scan(), but returns a list of Pages: [front, back] when both_sides, else [front].
+        "Front" is the side facing down in the tray."""
         self.wait_for_paper(timeout=wait)
 
         def f(d):
             try:
-                entropy, meta = d.scan(both_sides=False, wait=1, log=lambda *_: None)
+                res = d.scan(both_sides=both_sides, wait=1, log=lambda *_: None)
             except core.ScannerError as e:
                 msg = str(e)
                 raise (NoPaper if "No paper" in msg else ScanFailed)(msg) from None
-            return entropy, meta
-        entropy, meta = self._run(f)
+            return res if both_sides else [res]
+        sides = self._run(f)
         from PIL import Image
-        im = Image.open(io.BytesIO(core.build_jpeg(entropy, meta["width"], meta["lines"])))
-        im.load()
-        w, h = im.size                     # native 300 dpi across x 200 dpi along the paper
-        im = im.resize((w * 2 // 3, h))
-        buf = io.BytesIO()
-        im.save(buf, "JPEG", quality=self.jpeg_quality, dpi=(200, 200))
-        return Page(jpeg=buf.getvalue(), width=im.size[0], height=im.size[1])
+        pages = []
+        for entropy, meta in sides:
+            im = Image.open(io.BytesIO(core.build_jpeg(entropy, meta["width"], meta["lines"])))
+            im.load()
+            w, h = im.size                     # native 300 dpi across x 200 dpi along the paper
+            im = im.resize((w * 2 // 3, h))
+            buf = io.BytesIO()
+            im.save(buf, "JPEG", quality=self.jpeg_quality, dpi=(200, 200))
+            pages.append(Page(jpeg=buf.getvalue(), width=im.size[0], height=im.size[1]))
+        return pages

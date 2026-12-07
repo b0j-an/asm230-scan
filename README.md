@@ -5,8 +5,7 @@
 Small test tool for the **Avision ASM230** kiosk scan module (USB ID `0638:2d50`, board MB810).
 It talks to the scanner directly over USB, so no Avision driver is needed. It runs on Linux and Windows.
 
-Status: version 0.3. It scans one side of a sheet at 200 dpi colour (A4 and smaller).
-Both-sides scanning is not in this version yet.
+Status: version 0.4. It scans one or both sides of a sheet at 200 dpi colour (A4 and smaller).
 
 **Integrating into a kiosk?** Read [docs/INTEGRATION.md](docs/INTEGRATION.md): Python SDK, a local HTTP
 service for any language (C#, Java, Node, web UI) and examples in [examples/](examples/).
@@ -18,7 +17,10 @@ service for any language (C#, Java, Node, web UI) and examples in [examples/](ex
 (not connected / push the sheet / ready / scanning).
 
 - Choose the folder for scans with *Promijeni folder*; the program remembers it.
-- Save as JPG picture or PDF document. Files are named `sken-2026-12-07_14-30-05.jpg`.
+- Type a file name before scanning, or leave it empty for `sken-2026-12-07_14-30-05`.
+- Save as PDF document or JPG picture.
+- *Skeniraj obje strane lista*: front and back in one pass (PDF: two pages; JPG: `name-prednja.jpg`, `name-zadnja.jpg`).
+- *Više listova u jedan PDF*: every sheet is added to the same PDF until you click *Završi dokument*.
 - Tick *Skeniraj sam čim gurnem list* to scan every sheet as soon as the scanner grips it, without clicking.
 - Click the page preview to open the last scan.
 

@@ -11,11 +11,11 @@ How to build the Avision ASM230 scan module into a kiosk and use it from your ow
 | Device | Avision ASM230, OEM sheet-through scan module (board MB810) |
 | USB ID | `0638:2d50`, USB 2.0 high speed, vendor-specific interface |
 | Media | A4, A5, A6, ID card; insert centred, guides on the tray |
-| Output | Colour JPEG, 200 x 200 dpi, one side per scan |
+| Output | Colour JPEG, 200 x 200 dpi, one or both sides per pass |
 | Power | External supply for the motor (USB alone is not enough) |
 | Paper sensor | `none` → `entry` (sheet touches the sensor) → `ready` (sheet gripped) |
 
-**Not available yet in this version:** both sides in one pass, other resolutions, greyscale or black-and-white output.
+**Not available yet in this version:** other resolutions, greyscale or black-and-white output.
 Those modes work in the hardware; the SDK does not support them yet.
 
 ## 2. Pick an integration method
@@ -55,6 +55,7 @@ scanner.info()                         # {'vendor': 'AVISION', 'model': 'ASM230'
 scanner.paper_state()                  # PaperState.NONE / ENTRY / READY
 page = scanner.scan(wait=60)           # waits for paper, scans one side
 page.save("doc.jpg")                   # or page.jpeg (bytes), page.image() (Pillow)
+front, back = scanner.scan_sides(wait=60)   # both sides in one pass
 ```
 
 | Exception | Meaning | What the kiosk should do |
