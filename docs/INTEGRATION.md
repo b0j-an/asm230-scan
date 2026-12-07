@@ -2,6 +2,8 @@
 
 How to build the Avision ASM230 scan module into a kiosk and use it from your own software.
 
+![How it works](how-it-works.png)
+
 ## 1. What the module is
 
 | Item | Value |

@@ -1,5 +1,7 @@
 # asm230scan
 
+![How the ASM230 works in a kiosk](docs/how-it-works.png)
+
 Small test tool for the **Avision ASM230** kiosk scan module (USB ID `0638:2d50`, board MB810).
 It talks to the scanner directly over USB, so no Avision driver is needed. It runs on Linux and Windows.
 
