@@ -47,6 +47,16 @@ Or download the ready `asm230scan` binary from the Actions/Releases page (needs 
 
 ## Windows
 
+### Windows installer
+
+Easiest way: download `ASM230-Skener-Setup.exe` (Actions artifact `ASM230-Skener-Setup`) and run it once as
+administrator. It installs the program to `Program Files\ASM230 Skener`, adds the **ASM230 Skener** icon to the
+desktop and the Start menu, and installs the WinUSB driver for the scanner itself (libwdi, the library behind
+Zadig; no Zadig needed). The scanner may be plugged in or not. If the driver step fails, the setup shows the
+error and keeps a log in `Program Files\ASM230 Skener\driver\driver-install.log`.
+
+### Manual setup
+
 1. One time only: install the WinUSB driver for the scanner with [Zadig](https://zadig.akeo.ie/):
    Options -> List All Devices -> pick **ASM230** (USB ID 0638 2D50) -> driver **WinUSB** -> Install Driver.
 2. Download `asm230scan.exe` from the Actions/Releases page.

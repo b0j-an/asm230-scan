@@ -28,6 +28,48 @@ jobs:
         run: |
           pyinstaller --onefile --name asm230scan --hidden-import asm230.server asm230scan.py
           pyinstaller --onefile --windowed --name ASM230-Skener asm230-skener.pyw
+      # --- Windows installer: WinUSB driver via libwdi (the library behind Zadig) + Inno Setup ---
+      # libwdi publishes no prebuilt wdi-simple.exe, so build it from the official repo,
+      # pinned to tag v1.5.1 (commit below), the same way libwdi's own VS2022 workflow does.
+      - name: Checkout libwdi v1.5.1 (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/checkout@v4
+        with:
+          repository: pbatard/libwdi
+          ref: 9b23b82a2dd1cbffc16d46c212f92c6bf8c0c602
+          path: libwdi-src
+      - name: Build wdi-simple (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        working-directory: libwdi-src
+        run: |
+          rem WinUSB redistributables from Microsoft (WDK 8.0 redist), as in libwdi's own CI
+          curl -fsSL "https://go.microsoft.com/fwlink/p/?LinkID=253170" -o wdk-redist.msi || exit /b 1
+          msiexec /a wdk-redist.msi /qn TARGETDIR=%CD%\wdk || exit /b 1
+          rem WinUSB only: drop the libusb-win32 and libusbK embeds (not needed, nothing else downloaded)
+          powershell -NoProfile -Command "(Get-Content msvc\config.h) | Where-Object { $_ -notmatch '^#define LIBUSB(0|K)_DIR' } | Set-Content msvc\config.h" || exit /b 1
+          for %%P in (Win32 x64) do (
+            msbuild libwdi.sln /m /v:minimal /p:Configuration=Release,Platform=%%P,BuildMacros="WDK_DIR=\"../wdk/Windows Kits/8.0\"" || exit /b 1
+          )
+          dir x64\Release\examples\wdi-simple.exe || exit /b 1
+          certutil -hashfile x64\Release\examples\wdi-simple.exe SHA256
+      - name: Build installer (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; if ($LASTEXITCODE) { exit 1 } }
+          $ver = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart("v") } else { "0.0.${{ github.run_number }}" }
+          & $iscc "/DAppVersion=$ver" "/DDistDir=$PWD\dist" "/DWdiSimple=$PWD\libwdi-src\x64\Release\examples\wdi-simple.exe" installer\asm230-skener.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-Item installer\Output\ASM230-Skener-Setup.exe | Format-List Name, Length
+          (Get-FileHash installer\Output\ASM230-Skener-Setup.exe -Algorithm SHA256).Hash
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: ASM230-Skener-Setup
+          path: installer/Output/ASM230-Skener-Setup.exe
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: asm230scan-${{ runner.os }}
