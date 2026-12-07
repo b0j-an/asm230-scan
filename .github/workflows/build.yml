@@ -51,8 +51,9 @@ jobs:
           msiexec /a wdk-redist.msi /qn TARGETDIR=%CD%\wdk || exit /b 1
           rem WinUSB only: drop the libusb-win32 and libusbK embeds (not needed, nothing else downloaded)
           powershell -NoProfile -Command "(Get-Content msvc\config.h) | Where-Object { $_ -notmatch '^#define LIBUSB(0|K)_DIR' } | Set-Content msvc\config.h" || exit /b 1
+          rem Runner has VS 2026 only: build with its toolset (v145) instead of libwdi's pinned v143
           for %%P in (Win32 x64) do (
-            msbuild libwdi.sln /m /v:minimal /p:Configuration=Release,Platform=%%P,BuildMacros="WDK_DIR=\"../wdk/Windows Kits/8.0\"" || exit /b 1
+            msbuild libwdi.sln /m /v:minimal /p:Configuration=Release,Platform=%%P,PlatformToolset=v145,BuildMacros="WDK_DIR=\"../wdk/Windows Kits/8.0\"" || exit /b 1
           )
           dir x64\Release\examples\wdi-simple.exe || exit /b 1
           certutil -hashfile x64\Release\examples\wdi-simple.exe SHA256
