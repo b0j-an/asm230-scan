@@ -5,13 +5,26 @@
 Small test tool for the **Avision ASM230** kiosk scan module (USB ID `0638:2d50`, board MB810).
 It talks to the scanner directly over USB, so no Avision driver is needed. It runs on Linux and Windows.
 
-Status: version 0.2. It scans one side of a sheet at 200 dpi colour (A4 and smaller).
+Status: version 0.3. It scans one side of a sheet at 200 dpi colour (A4 and smaller).
 Both-sides scanning is not in this version yet.
 
 **Integrating into a kiosk?** Read [docs/INTEGRATION.md](docs/INTEGRATION.md): Python SDK, a local HTTP
 service for any language (C#, Java, Node, web UI) and examples in [examples/](examples/).
 
-## Use
+## Office program: ASM230 Skener
+
+`ASM230-Skener.exe` (Windows) or `ASM230-Skener` (Linux): double-click it and a window opens with a big
+**Skeniraj** button. The program keeps the scanner open while it runs and shows its state at the top
+(not connected / push the sheet / ready / scanning).
+
+- Choose the folder for scans with *Promijeni folder*; the program remembers it.
+- Save as JPG picture or PDF document. Files are named `sken-2026-12-07_14-30-05.jpg`.
+- Tick *Skeniraj sam čim gurnem list* to scan every sheet as soon as the scanner grips it, without clicking.
+- Click the page preview to open the last scan.
+
+Windows needs the WinUSB driver once (see Windows below).
+
+## Command line
 
 ```
 asm230scan info                 # model, firmware, serial, paper sensor

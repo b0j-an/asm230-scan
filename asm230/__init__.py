@@ -13,6 +13,6 @@ See docs/INTEGRATION.md for the full guide, the HTTP service and examples for ot
 """
 from .api import Scanner, Page, PaperState, ScannerError, ScannerNotFound, NoPaper, ScanFailed, Busy
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __all__ = ["Scanner", "Page", "PaperState", "ScannerError", "ScannerNotFound", "NoPaper", "ScanFailed", "Busy",
            "__version__"]
