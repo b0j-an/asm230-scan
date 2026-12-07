@@ -38,6 +38,9 @@ jobs:
           repository: pbatard/libwdi
           ref: 9b23b82a2dd1cbffc16d46c212f92c6bf8c0c602
           path: libwdi-src
+      - name: Add MSBuild to PATH (Windows)
+        if: runner.os == 'Windows'
+        uses: microsoft/setup-msbuild@v2
       - name: Build wdi-simple (Windows)
         if: runner.os == 'Windows'
         shell: cmd
