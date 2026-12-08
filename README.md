@@ -7,6 +7,19 @@ It talks to the scanner directly over USB, so no Avision driver is needed. It ru
 
 Status: version 0.4. It scans one or both sides of a sheet at 200 dpi colour (A4 and smaller).
 
+## Download
+
+All files are on the [Releases page](https://github.com/b0j-an/asm230-scan/releases/latest):
+
+| File | What it is |
+|---|---|
+| `ASM230-Skener-Setup.exe` | Windows installer: office program + scanner USB driver |
+| `ASM230-Skener.exe` / `ASM230-Skener` | Office program without installing (Windows / Linux) |
+| `asm230scan.exe` / `asm230scan` | Command line tool and local HTTP service for kiosks |
+| `asm230-sdk-<version>.zip` | SDK for kiosk integration: Python package, HTTP service, docs, examples (Python, C#, JavaScript, curl) |
+
+Windows builds are not yet tested on real Windows hardware. Reports are welcome in Issues.
+
 **Integrating into a kiosk?** Read [docs/INTEGRATION.md](docs/INTEGRATION.md): Python SDK, a local HTTP
 service for any language (C#, Java, Node, web UI) and examples in [examples/](examples/).
 
@@ -45,13 +58,13 @@ pip install -r requirements.txt
 python3 asm230scan.py info
 ```
 
-Or download the ready `asm230scan` binary from the Actions/Releases page (needs `libusb-1.0` installed).
+Or download the ready `asm230scan` binary from the [Releases page](https://github.com/b0j-an/asm230-scan/releases/latest) (needs `libusb-1.0` installed).
 
 ## Windows
 
 ### Windows installer
 
-Easiest way: download `ASM230-Skener-Setup.exe` (Actions artifact `ASM230-Skener-Setup`) and run it once as
+Easiest way: download `ASM230-Skener-Setup.exe` from the [Releases page](https://github.com/b0j-an/asm230-scan/releases/latest) and run it once as
 administrator. It installs the program to `Program Files\ASM230 Skener`, adds the **ASM230 Skener** icon to the
 desktop and the Start menu, and installs the WinUSB driver for the scanner itself (libwdi, the library behind
 Zadig; no Zadig needed). The scanner may be plugged in or not. If the driver step fails, the setup shows the
@@ -61,7 +74,7 @@ error and keeps a log in `Program Files\ASM230 Skener\driver\driver-install.log`
 
 1. One time only: install the WinUSB driver for the scanner with [Zadig](https://zadig.akeo.ie/):
    Options -> List All Devices -> pick **ASM230** (USB ID 0638 2D50) -> driver **WinUSB** -> Install Driver.
-2. Download `asm230scan.exe` from the Actions/Releases page.
+2. Download `asm230scan.exe` from the [Releases page](https://github.com/b0j-an/asm230-scan/releases/latest).
 3. In a command window: `asm230scan.exe info`, then `asm230scan.exe scan -o page.jpg`.
 
 From source instead: `pip install -r requirements.txt` and `python asm230scan.py info`.
